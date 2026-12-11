@@ -2,7 +2,8 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BUILD_DIR="$ROOT_DIR/.build/debug"
+VERSION="$(<"$ROOT_DIR/VERSION")"
+BUILD_DIR="$(swift build -c release --package-path "$ROOT_DIR" --show-bin-path)"
 APP_DIR="$ROOT_DIR/dist/OpenChord.app"
 CONTENTS_DIR="$APP_DIR/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
@@ -11,7 +12,7 @@ EXECUTABLE="$BUILD_DIR/OpenChord"
 BUNDLE_IDENTIFIER="${OPENCHORD_BUNDLE_IDENTIFIER:-com.openchord.app}"
 SIGNING_IDENTITY="${OPENCHORD_SIGNING_IDENTITY:--}"
 
-swift build --package-path "$ROOT_DIR"
+swift build -c release --package-path "$ROOT_DIR"
 
 rm -rf "$APP_DIR"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
@@ -49,6 +50,14 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 PLIST
 
 plutil -replace CFBundleIdentifier -string "$BUNDLE_IDENTIFIER" "$CONTENTS_DIR/Info.plist"
-codesign --force --deep --sign "$SIGNING_IDENTITY" "$APP_DIR" >/dev/null
+plutil -replace CFBundleShortVersionString -string "$VERSION" "$CONTENTS_DIR/Info.plist"
+plutil -replace CFBundleVersion -string "$VERSION" "$CONTENTS_DIR/Info.plist"
+
+SIGN_OPTIONS=()
+if [[ "$SIGNING_IDENTITY" != "-" ]]; then
+    SIGN_OPTIONS=(--options runtime --timestamp)
+fi
+codesign --force --sign "$SIGNING_IDENTITY" "${SIGN_OPTIONS[@]}" "$APP_DIR"
+codesign --verify --deep --strict "$APP_DIR"
 
 echo "Packaged $APP_DIR"
