@@ -28,6 +28,18 @@ OpenChord does not ship with a personal Apple Music token or API key. Each user 
 
 For a signed build, register the bundle identifier with your own team and enable the MusicKit App Service for that App ID in Apple Developer. The package includes the required `NSAppleMusicUsageDescription`; it does not include a developer token, user token, private key, or entitlement tied to Elliot’s account.
 
+## Download
+
+A public macOS ZIP is pending MusicKit verification on another Mac. Each user
+needs their own Apple Music subscription. The release build requires a
+team-signed App ID with the MusicKit App Service enabled.
+
+When a verified ZIP appears in [Releases](https://github.com/elliotreich/openchord/releases):
+
+1. Unzip it and drag **OpenChord.app** into **Applications**.
+2. Open the app. If macOS cannot verify an unnotarized build, click **Done**.
+3. Go to **System Settings → Privacy & Security**, click **Open Anyway**, and confirm.
+
 ## Build & Run
 
 ```bash
@@ -56,7 +68,7 @@ OPENCHORD_SIGNING_IDENTITY="Apple Development: Your Name (TEAMID)" \
 bash package-app.sh
 ```
 
-The ad-hoc default is useful for local UI smoke tests, but Apple Music catalog relationships and some MusicKit requests require the signed App ID to be registered by the builder's team.
+Use the same environment variables with `./scripts/build-release.sh` to create the versioned ZIP and checksum in `dist/`. Apple Music catalog relationships and some MusicKit requests require the signed App ID to be registered by the builder's team.
 
 ## Tech Stack
 

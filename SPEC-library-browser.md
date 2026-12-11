@@ -1,7 +1,7 @@
 # Task: Surface the Library Browser + add detail screens in OpenChord
 
 You are continuing a clean-room macOS Apple Music companion app called **OpenChord**
-(SwiftUI + MusicKit). The repo is at `/Users/elliot.reich/MEGA/Projects/OpenChord`.
+(SwiftUI + MusicKit).
 `swift build` currently passes. Keep it passing — build after every meaningful change.
 
 ## Hard constraints
