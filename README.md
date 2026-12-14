@@ -28,6 +28,17 @@ OpenChord does not ship with a personal Apple Music token or API key. Each user 
 
 For a signed build, register the bundle identifier with your own team and enable the MusicKit App Service for that App ID in Apple Developer. The package includes the required `NSAppleMusicUsageDescription`; it does not include a developer token, user token, private key, or entitlement tied to Elliot’s account.
 
+## Download
+
+A public macOS ZIP is pending MusicKit verification on another Mac. Each user
+needs their own Apple Music subscription. The release build requires a
+team-signed App ID with the MusicKit App Service enabled.
+
+When a verified ZIP appears in [Releases](https://github.com/elliotreich/openchord/releases):
+
+1. Unzip it and drag **OpenChord.app** into **Applications**.
+2. Open the app and allow Apple Music access when macOS asks. If Gatekeeper rejects the public package, do not bypass it; report the failed verification.
+
 ## Build & Run
 
 ```bash
@@ -56,7 +67,7 @@ OPENCHORD_SIGNING_IDENTITY="Apple Development: Your Name (TEAMID)" \
 bash package-app.sh
 ```
 
-The ad-hoc default is useful for local UI smoke tests, but Apple Music catalog relationships and some MusicKit requests require the signed App ID to be registered by the builder's team.
+Use the same environment variables with `./scripts/build-release.sh --test` to create a developer-only ZIP and checksum in `dist/`. Apple Music catalog relationships and some MusicKit requests require the signed App ID to be registered by the builder's team.
 
 ## Tech Stack
 
@@ -107,3 +118,7 @@ Preview services run without a real Apple Music account — tests exercise those
 ## License
 
 MIT License — see [LICENSE](LICENSE).
+
+### Public distribution gate
+
+Run `./scripts/build-release.sh --public` only after the exact App ID has MusicKit enabled and a signed build can authorize and play on a second Mac. This mode needs a Developer ID Application identity and an existing `notarytool` keychain profile named by `OPENCHORD_NOTARY_PROFILE`. It submits the signed app to Apple for notarization, staples and validates the ticket, checks Gatekeeper, then creates the ZIP and checksum. It does not publish a GitHub release. Do not distribute the `--test` ZIP as a release.
